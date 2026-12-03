@@ -206,7 +206,7 @@
                     </td>
                     <td class="text-center">{{ $bm->stok_minimum }} {{ $bm->satuan ?? 'pcs' }}</td>
                     <td>
-                        <a href="{{ route('barang.edit', $bm->id) }}" class="btn btn-info btn-sm">Ubah / Cek</a>
+                        <a href="{{ route('barang-masuk.create', ['barang_id' => $bm->id]) }}" class="btn btn-sm">Restok</a>
                     </td>
                 </tr>
                 @endforeach

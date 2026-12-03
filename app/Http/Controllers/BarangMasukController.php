@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class BarangMasukController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
         $supplier = Supplier::orderBy('nama')->get();
         $barang = Barang::with('kategoriBarang')->orderBy('nama')->get();
@@ -22,7 +22,24 @@ class BarangMasukController extends Controller
             ->limit(8)
             ->get();
 
-        return view('barang_masuk.create', compact('supplier', 'barang', 'riwayatMasuk'));
+        $selectedBarangId = $request->integer('barang_id') ?: null;
+        $selectedSupplierId = null;
+
+        if ($selectedBarangId) {
+            $lastDetail = DetailBarangMasuk::with('barangMasuk')
+                ->where('barang_id', $selectedBarangId)
+                ->orderByDesc('id')
+                ->first();
+            $selectedSupplierId = $lastDetail?->barangMasuk?->supplier_id;
+        }
+
+        return view('barang_masuk.create', compact(
+            'supplier',
+            'barang',
+            'riwayatMasuk',
+            'selectedBarangId',
+            'selectedSupplierId'
+        ));
     }
 
     public function store(Request $request)
@@ -62,7 +79,7 @@ class BarangMasukController extends Controller
             $bm->update(['total' => $total]);
 
             return redirect()->route('barang-masuk.create')
-                ->with('success', 'Stok barang masuk berhasil dicatat. Total pembelian: Rp ' . number_format($total, 0, ',', '.'));
+                ->with('success', 'Stok barang masuk berhasil dicatat ke pengeluaran toko. Total pembelian: Rp ' . number_format($total, 0, ',', '.'));
         });
     }
 }

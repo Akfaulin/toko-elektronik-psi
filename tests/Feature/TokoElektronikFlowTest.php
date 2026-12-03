@@ -39,6 +39,10 @@ class TokoElektronikFlowTest extends TestCase
         $this->actingAs($admin)->get('/barang/tambah')->assertStatus(200);
         $this->actingAs($admin)->get('/supplier')->assertStatus(200)->assertSee('PT Sumber Cahaya Elektrindo');
         $this->actingAs($admin)->get('/barang-masuk')->assertStatus(200);
+        $tespen = Barang::where('kode', 'AKS-TSP01')->firstOrFail();
+        $this->actingAs($admin)->get('/barang-masuk?barang_id=' . $tespen->id)
+            ->assertStatus(200)
+            ->assertSee('value="' . $tespen->id . '"', false);
         $this->actingAs($admin)->get('/laporan')->assertStatus(200)->assertSee('Estimasi Keuntungan (Laba)');
         $this->actingAs($admin)->get('/laporan/chart')->assertStatus(200)->assertSee('harianChart');
         $this->actingAs($admin)->get('/user')->assertStatus(200);

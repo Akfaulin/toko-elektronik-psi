@@ -30,7 +30,7 @@
                 <label for="supplier_id">Pilih Supplier</label>
                 <select id="supplier_id" name="supplier_id" required>
                     @foreach($supplier as $s)
-                    <option value="{{ $s->id }}" {{ (string) old('supplier_id') === (string) $s->id ? 'selected' : '' }}>{{ $s->nama }}</option>
+                    <option value="{{ $s->id }}" {{ (string) old('supplier_id', $selectedSupplierId ?? '') === (string) $s->id ? 'selected' : '' }}>{{ $s->nama }}</option>
                     @endforeach
                 </select>
             </div>
@@ -57,7 +57,7 @@
                             <select name="items[0][barang_id]" class="barang-select" onchange="onBarangChange(this)" required>
                                 <option value="">-- Pilih Barang --</option>
                                 @foreach($barang as $b)
-                                <option value="{{ $b->id }}" data-harga="{{ (float) $b->harga_beli }}">
+                                <option value="{{ $b->id }}" data-harga="{{ (float) $b->harga_beli }}" {{ (string) old('items.0.barang_id', $selectedBarangId ?? '') === (string) $b->id ? 'selected' : '' }}>
                                     {{ $b->nama }} ({{ $b->kategoriBarang->nama ?? $b->kategori ?? '-' }}{{ $b->tipe ? ' - ' . $b->tipe : '' }})
                                 </option>
                                 @endforeach
@@ -173,5 +173,14 @@
         });
         document.getElementById('grandTotalMasuk').textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(grandTotal);
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstSelect = document.querySelector('#items tbody tr .barang-select');
+        if (firstSelect && firstSelect.value) {
+            onBarangChange(firstSelect);
+        } else {
+            recalcMasuk();
+        }
+    });
 </script>
 @endsection
