@@ -5,7 +5,6 @@
         <h2>Transaksi Kasir</h2>
         <p class="page-subtitle">Pilih kategori (opsional) lalu ketik nama, tipe, atau kode barang yang dibeli pelanggan.</p>
     </div>
-    <a href="{{ route('penjualan.riwayat') }}" class="btn btn-light">Lihat Riwayat Struk</a>
 </div>
 
 @if($errors->any())
@@ -149,9 +148,6 @@
                 <button class="btn" type="submit" style="width: 100%; padding: 14px; font-size: 16px;">
                     Simpan &amp; Selesaikan Transaksi
                 </button>
-                <a href="{{ route('penjualan.riwayat') }}" class="btn btn-light" style="width: 100%; margin-top: 10px;">
-                    Lihat Riwayat Transaksi
-                </a>
             </div>
         </div>
     </div>
