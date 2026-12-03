@@ -27,7 +27,7 @@
     <form method="post" action="{{ route('stok-opname.store') }}">
         @csrf
         <div class="row">
-            <div style="grid-column: span 2;">
+            <div>
                 <label for="barang_id">Pilih Barang</label>
                 <select id="barang_id" name="barang_id" required onchange="onOpnameBarangChange()">
                     <option value="">-- Pilih Barang yang Akan Disesuaikan --</option>
@@ -64,7 +64,7 @@
                 </select>
             </div>
 
-            <div style="grid-column: span 2;">
+            <div style="grid-column: 1 / -1;">
                 <label for="catatan">Catatan Tambahan (Opsional)</label>
                 <input id="catatan" type="text" name="catatan" value="{{ old('catatan') }}" placeholder="Contoh: 2 lampu pecah saat bongkar kardus di gudang">
             </div>

@@ -118,7 +118,7 @@
                     </div>
                 </td>
                 <td>
-                    <div class="flex" style="gap: 6px; flex-nowrap: nowrap;">
+                    <div class="flex" style="gap: 6px; flex-wrap: nowrap;">
                         <a class="btn btn-info btn-sm" href="{{ route('barang.edit', $b->id) }}">Ubah</a>
                         <form method="post" action="{{ route('barang.destroy', $b->id) }}" style="margin:0;">
                             @csrf

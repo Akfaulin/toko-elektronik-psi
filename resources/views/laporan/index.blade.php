@@ -74,6 +74,14 @@
             <span style="font-size: 12px; font-weight: 600; color: #166534;">({{ number_format($ringkasanMargin, 1, ',', '.') }}%)</span>
         </div>
     </div>
+    @if(($ringkasanRetur ?? 0) > 0)
+    <div style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 8px; padding: 14px 16px;">
+        <div style="font-size: 12px; color: #92400e; font-weight: 600;">Retur Kembali Uang</div>
+        <div style="font-size: 20px; font-weight: 700; color: #b45309; margin-top: 4px;">
+            Rp {{ number_format($ringkasanRetur, 0, ',', '.') }}
+        </div>
+    </div>
+    @endif
 </div>
 
 @if($penjualan->count() > 0)

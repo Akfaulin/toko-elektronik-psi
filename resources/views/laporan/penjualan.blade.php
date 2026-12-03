@@ -107,13 +107,17 @@
                     @php
                     $pct = max(1, min(100, round($row['percent'], 1)));
                     @endphp
-                    <div style="display:flex; align-items:center; gap:8px; margin:6px 0;">
-                        <div style="width:38%; font-size:12px;">{{ $row['nama'] }}</div>
-                        <div style="flex:1; background:#eee; height:12px;">
-                            <div style="width:{{ $pct }}%; height:12px; background:#4a90e2;"></div>
-                        </div>
-                        <div style="width:70px; text-align:right; font-size:12px;">{{ number_format($pct, 1, ',', '.') }}%</div>
-                    </div>
+                    <table style="width:100%; border-collapse:collapse; margin:4px 0;">
+                        <tr>
+                            <td style="width:38%; font-size:11px; border:none; padding:2px 4px 2px 0;">{{ $row['nama'] }}</td>
+                            <td style="border:none; padding:2px 6px;">
+                                <div style="background:#eee; height:10px; width:100%;">
+                                    <div style="width:{{ $pct }}%; height:10px; background:#4a90e2;"></div>
+                                </div>
+                            </td>
+                            <td style="width:55px; text-align:right; font-size:11px; border:none; padding:2px 0;">{{ number_format($pct, 1, ',', '.') }}%</td>
+                        </tr>
+                    </table>
                     @endforeach
                     @endif
                 </div>
@@ -190,6 +194,13 @@
                 <td colspan="2"></td>
             </tr>
             @endisset
+            @if(isset($totalReturRefund) && $totalReturRefund > 0)
+            <tr>
+                <td colspan="6" class="text-right"><strong>RETUR KEMBALI UANG</strong></td>
+                <td class="text-right"><strong>- Rp {{ number_format($totalReturRefund, 0, ',', '.') }}</strong></td>
+                <td colspan="2"></td>
+            </tr>
+            @endif
         </tbody>
     </table>
 

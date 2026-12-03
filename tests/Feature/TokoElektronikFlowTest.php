@@ -170,5 +170,23 @@ class TokoElektronikFlowTest extends TestCase
         // Render HTML struk view directly to verify warranty info is printed
         $html = view('struk.view', ['penjualan' => $trx->load(['detailPenjualan.barang', 'pengguna'])])->render();
         $this->assertStringContainsString('Garansi: 1 Tahun', $html);
+
+        // Public /register should redirect to /login
+        $this->post('/logout');
+        $this->get('/register')->assertRedirect('/login');
+
+        // Duplicate item rows exceeding combined stock must be rejected cleanly (not 500)
+        $tv = Barang::where('kode', 'ELK-TV32')->firstOrFail(); // stok = 3
+        $this->actingAs($kasir)->post('/penjualan', [
+            'items' => [
+                ['barang_id' => $tv->id, 'jumlah' => 2],
+                ['barang_id' => $tv->id, 'jumlah' => 2],
+            ],
+            'metode_pembayaran' => 'non_tunai',
+        ])->assertSessionHasErrors('items');
+
+        // Kasir cannot view another cashier's receipt
+        $fufa = User::where('email', 'fufa@gmail.com')->firstOrFail();
+        $this->actingAs($fufa)->get('/struk/' . $trx->id . '/print')->assertStatus(403);
     }
 }

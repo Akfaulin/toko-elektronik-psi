@@ -37,11 +37,26 @@ class PenjualanController extends Controller
         ]);
 
         return DB::transaction(function () use ($data) {
+            // Gabungkan jumlah per barang_id agar baris duplikat tidak lolos validasi stok
+            $qtyPerBarang = [];
             foreach ($data['items'] as $item) {
-                $b = Barang::find($item['barang_id']);
-                if ($b->stok < (int) $item['jumlah']) {
+                $id = (int) $item['barang_id'];
+                $qtyPerBarang[$id] = ($qtyPerBarang[$id] ?? 0) + (int) $item['jumlah'];
+            }
+
+            $barangMap = Barang::whereIn('id', array_keys($qtyPerBarang))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($qtyPerBarang as $barangId => $totalQty) {
+                $b = $barangMap[$barangId] ?? null;
+                if (!$b || !$b->aktif) {
+                    return back()->withErrors(['items' => 'Barang yang dipilih sudah tidak aktif.'])->withInput();
+                }
+                if ($b->stok < $totalQty) {
                     return back()->withErrors([
-                        'items' => 'Stok ' . $b->nama . ' tidak mencukupi. Stok tersedia: ' . $b->stok . ' ' . ($b->satuan ?? 'pcs'),
+                        'items' => 'Stok ' . $b->nama . ' tidak mencukupi (diminta ' . $totalQty . ', tersedia ' . $b->stok . ' ' . ($b->satuan ?? 'pcs') . ').',
                     ])->withInput();
                 }
             }
@@ -49,9 +64,9 @@ class PenjualanController extends Controller
             $nomor = 'TRX-' . date('Ymd') . '-' . Str::upper(Str::random(4));
             $total = 0;
 
-            foreach ($data['items'] as $item) {
-                $b = Barang::find($item['barang_id']);
-                $total += $b->harga_jual * (int) $item['jumlah'];
+            foreach ($qtyPerBarang as $barangId => $totalQty) {
+                $b = $barangMap[$barangId];
+                $total += $b->harga_jual * $totalQty;
             }
 
             $diskonTotal = 0;
@@ -89,20 +104,20 @@ class PenjualanController extends Controller
                 'metode_pembayaran' => $data['metode_pembayaran'],
             ]);
 
-            foreach ($data['items'] as $item) {
-                $b = Barang::find($item['barang_id']);
+            foreach ($qtyPerBarang as $barangId => $totalQty) {
+                $b = $barangMap[$barangId];
                 $harga = $b->harga_jual;
-                $subtotal = $harga * (int) $item['jumlah'];
+                $subtotal = $harga * $totalQty;
                 DetailPenjualan::create([
                     'penjualan_id' => $penjualan->id,
                     'barang_id' => $b->id,
-                    'jumlah' => (int) $item['jumlah'],
+                    'jumlah' => $totalQty,
                     'harga_jual' => $harga,
                     'harga_beli' => $b->harga_beli,
                     'diskon_item' => 0,
                     'subtotal' => $subtotal,
                 ]);
-                $b->increment('stok', -((int) $item['jumlah']));
+                $b->decrement('stok', $totalQty);
             }
 
             return redirect()->route('penjualan.riwayat')

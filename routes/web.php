@@ -19,8 +19,9 @@ Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+
+// Pendaftaran publik dinonaktifkan demi keamanan; akun dibuat oleh Admin melalui menu Pengguna
+Route::redirect('/register', '/login')->name('register');
 
 // Routes untuk semua user yang sudah login
 Route::middleware('auth')->group(function () {

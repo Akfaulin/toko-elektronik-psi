@@ -7,87 +7,81 @@
     <style>
         body {
             font-family: 'Courier New', monospace;
-            font-size: 12px;
-            width: 80mm;
-            margin: 0;
-            padding: 10px;
+            font-size: 11px;
+            width: 74mm;
+            margin: 0 auto;
+            padding: 8px;
+            color: #000;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             border-bottom: 1px dashed #000;
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
 
         .header h1 {
             margin: 0;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
         }
 
         .header p {
-            margin: 5px 0;
+            margin: 3px 0;
             font-size: 10px;
         }
 
-        .info {
-            margin: 10px 0;
-            font-size: 11px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
         }
 
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 3px 0;
+        td {
+            padding: 2px 0;
+            vertical-align: top;
+        }
+
+        .right {
+            text-align: right;
         }
 
         .items {
-            margin: 15px 0;
+            margin: 8px 0;
             border-top: 1px dashed #000;
             border-bottom: 1px dashed #000;
-            padding: 10px 0;
+            padding: 6px 0;
         }
 
-        .item {
-            margin: 8px 0;
+        .item-block {
+            margin-bottom: 6px;
         }
 
         .item-name {
             font-weight: bold;
-            margin-bottom: 3px;
         }
 
-        .item-detail {
-            display: flex;
-            justify-content: space-between;
+        .item-sub {
             font-size: 10px;
-            margin-left: 10px;
+            padding-left: 6px;
         }
 
-        .total-section {
-            margin-top: 10px;
+        .garansi-note {
+            font-size: 9px;
+            padding-left: 6px;
         }
 
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 5px 0;
-            font-size: 11px;
-        }
-
-        .total-final {
+        .total-final td {
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             border-top: 1px solid #000;
             padding-top: 5px;
-            margin-top: 5px;
         }
 
         .footer {
             text-align: center;
-            margin-top: 20px;
-            padding-top: 10px;
+            margin-top: 14px;
+            padding-top: 8px;
             border-top: 1px dashed #000;
             font-size: 10px;
         }
@@ -101,31 +95,33 @@
         <p>Telp: 0354683283</p>
     </div>
 
-    <div class="info">
-        <div class="info-row">
-            <span>Struk:</span>
-            <span>{{ $penjualan->nomor_struk }}</span>
-        </div>
-        <div class="info-row">
-            <span>Tanggal:</span>
-            <span>{{ $penjualan->tanggal->format('d/m/Y H:i') }}</span>
-        </div>
-        <div class="info-row">
-            <span>Kasir:</span>
-            <span>{{ $penjualan->pengguna->name ?? '-' }}</span>
-        </div>
-    </div>
+    <table style="font-size: 11px; margin-bottom: 6px;">
+        <tr>
+            <td>Struk</td>
+            <td class="right">{{ $penjualan->nomor_struk }}</td>
+        </tr>
+        <tr>
+            <td>Tanggal</td>
+            <td class="right">{{ $penjualan->tanggal->format('d/m/Y H:i') }}</td>
+        </tr>
+        <tr>
+            <td>Kasir</td>
+            <td class="right">{{ $penjualan->pengguna->name ?? '-' }}</td>
+        </tr>
+    </table>
 
     <div class="items">
         @foreach($penjualan->detailPenjualan as $detail)
-        <div class="item">
+        <div class="item-block">
             <div class="item-name">{{ $detail->barang->nama }}</div>
-            <div class="item-detail">
-                <span>{{ $detail->jumlah }} x Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</span>
-                <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
-            </div>
+            <table>
+                <tr>
+                    <td class="item-sub">{{ $detail->jumlah }} x Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</td>
+                    <td class="item-sub right">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
+                </tr>
+            </table>
             @if(($detail->barang->garansi_hari ?? 0) > 0)
-            <div style="font-size: 9px; margin-left: 10px; margin-top: 2px;">
+            <div class="garansi-note">
                 Garansi: {{ $detail->barang->garansi_label }} (s/d {{ $penjualan->tanggal->copy()->addDays($detail->barang->garansi_hari)->format('d/m/Y') }})
             </div>
             @endif
@@ -133,34 +129,34 @@
         @endforeach
     </div>
 
-    <div class="total-section">
-        <div class="total-row">
-            <span>Subtotal:</span>
-            <span>Rp {{ number_format($penjualan->total, 0, ',', '.') }}</span>
-        </div>
+    <table style="font-size: 11px;">
+        <tr>
+            <td>Subtotal</td>
+            <td class="right">Rp {{ number_format($penjualan->total, 0, ',', '.') }}</td>
+        </tr>
         @if($penjualan->diskon_total > 0)
-        <div class="total-row">
-            <span>Diskon:</span>
-            <span>- Rp {{ number_format($penjualan->diskon_total, 0, ',', '.') }}</span>
-        </div>
+        <tr>
+            <td>Diskon</td>
+            <td class="right">- Rp {{ number_format($penjualan->diskon_total, 0, ',', '.') }}</td>
+        </tr>
         @endif
-        <div class="total-row total-final">
-            <span>TOTAL:</span>
-            <span>Rp {{ number_format($penjualan->total - $penjualan->diskon_total, 0, ',', '.') }}</span>
-        </div>
-        <div class="total-row">
-            <span>Bayar:</span>
-            <span>Rp {{ number_format($penjualan->bayar, 0, ',', '.') }}</span>
-        </div>
-        <div class="total-row">
-            <span>Kembalian:</span>
-            <span>Rp {{ number_format($penjualan->kembalian, 0, ',', '.') }}</span>
-        </div>
-        <div class="total-row">
-            <span>Metode:</span>
-            <span>{{ $penjualan->metode_pembayaran === 'tunai' ? 'Tunai' : 'Non Tunai' }}</span>
-        </div>
-    </div>
+        <tr class="total-final">
+            <td>TOTAL</td>
+            <td class="right">Rp {{ number_format($penjualan->total - $penjualan->diskon_total, 0, ',', '.') }}</td>
+        </tr>
+        <tr>
+            <td>Bayar</td>
+            <td class="right">Rp {{ number_format($penjualan->bayar, 0, ',', '.') }}</td>
+        </tr>
+        <tr>
+            <td>Kembalian</td>
+            <td class="right">Rp {{ number_format($penjualan->kembalian, 0, ',', '.') }}</td>
+        </tr>
+        <tr>
+            <td>Metode</td>
+            <td class="right">{{ $penjualan->metode_pembayaran === 'tunai' ? 'Tunai' : 'Non Tunai' }}</td>
+        </tr>
+    </table>
 
     <div class="footer">
         <p>Terima kasih atas kunjungan Anda!</p>

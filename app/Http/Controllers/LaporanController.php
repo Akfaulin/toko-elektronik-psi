@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penjualan;
+use App\Models\ReturBarang;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class LaporanController extends Controller
         $ringkasanModal = (float) $allFiltered->sum(fn ($p) => $p->hitungModal());
         $ringkasanLaba = $ringkasanOmzet - $ringkasanModal;
         $ringkasanMargin = $ringkasanOmzet > 0 ? ($ringkasanLaba / $ringkasanOmzet) * 100 : 0;
+        $ringkasanRetur = $this->hitungTotalReturRefund($request);
 
         $penjualan = $query->orderBy('tanggal', 'desc')->paginate(20)->appends($request->all());
 
@@ -38,6 +40,7 @@ class LaporanController extends Controller
             'ringkasanModal' => $ringkasanModal,
             'ringkasanLaba' => $ringkasanLaba,
             'ringkasanMargin' => $ringkasanMargin,
+            'ringkasanRetur' => $ringkasanRetur,
         ]);
     }
 
@@ -265,6 +268,7 @@ class LaporanController extends Controller
             'totalFinal' => $totalFinal,
             'totalModal' => $totalModal,
             'totalLaba' => $totalLaba,
+            'totalReturRefund' => $this->hitungTotalReturRefund($request),
             'produkRekap' => $produkRekap,
             'totalItemTerjual' => $totalItemTerjual,
             'bulanLabel' => $this->resolvePeriodLabel($request),
@@ -272,6 +276,18 @@ class LaporanController extends Controller
             'sampai' => $request->sampai ?? null,
             'generatedAt' => now()->setTimezone('Asia/Jakarta')->format('d/m/Y H:i:s'),
         ];
+    }
+
+    private function hitungTotalReturRefund(Request $request): float
+    {
+        $returQuery = ReturBarang::where('tindakan', 'kembali_uang');
+        if ($request->filled('dari')) {
+            $returQuery->whereDate('tanggal', '>=', $request->dari);
+        }
+        if ($request->filled('sampai')) {
+            $returQuery->whereDate('tanggal', '<=', $request->sampai);
+        }
+        return (float) $returQuery->sum('nominal_kembali');
     }
 
     private function resolvePeriodLabel(Request $request): string

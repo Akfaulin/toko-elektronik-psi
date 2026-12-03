@@ -91,7 +91,7 @@
                 <td>
                     @php
                     $detailList = $item->detailPenjualan->map(function($d){
-                    return ($d->barang->nama ?? '-') . ' (' . $d->jumlah . ')';
+                    return e(($d->barang->nama ?? '-') . ' (' . $d->jumlah . ')');
                     })->implode('<br>');
                     @endphp
                     {!! $detailList !!}
@@ -154,6 +154,12 @@
                 <td class="text-right">Rp {{ number_format($totalLaba, 0, ',', '.') }}</td>
             </tr>
             @endisset
+            @if(isset($totalReturRefund) && $totalReturRefund > 0)
+            <tr>
+                <td style="font-weight:bold;">Total Retur (Kembali Uang):</td>
+                <td class="text-right">Rp {{ number_format($totalReturRefund, 0, ',', '.') }}</td>
+            </tr>
+            @endif
         </tbody>
     </table>
 </body>

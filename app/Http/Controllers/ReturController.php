@@ -37,7 +37,7 @@ class ReturController extends Controller
         return view('retur.index', compact('retur', 'totalRetur', 'totalTukarBaru', 'totalKembaliUang'));
     }
 
-    public function create(Request $request)
+    public function create()
     {
         $penjualanList = Penjualan::with(['detailPenjualan.barang', 'pengguna', 'returBarang'])
             ->orderByDesc('tanggal')
@@ -47,24 +47,27 @@ class ReturController extends Controller
         $penjualanPayload = $penjualanList->mapWithKeys(function ($p) {
             $returPerBarang = $p->returBarang->groupBy('barang_id')->map(fn ($g) => (int) $g->sum('jumlah'));
 
-            $items = $p->detailPenjualan->map(function ($d) use ($p, $returPerBarang) {
-                $barang = $d->barang;
-                $sudahRetur = $returPerBarang[$d->barang_id] ?? 0;
-                $sisa = max(0, (int) $d->jumlah - $sudahRetur);
+            // Agregasi per barang_id bila ada duplikat baris pada detail_penjualan
+            $items = $p->detailPenjualan->groupBy('barang_id')->map(function ($group) use ($p, $returPerBarang) {
+                $first = $group->first();
+                $barang = $first->barang;
+                $qtyBeli = (int) $group->sum('jumlah');
+                $sudahRetur = $returPerBarang[$first->barang_id] ?? 0;
+                $sisa = max(0, $qtyBeli - $sudahRetur);
                 $garansiHari = (int) ($barang->garansi_hari ?? 0);
                 $garansiSampai = $garansiHari > 0 ? $p->tanggal->copy()->addDays($garansiHari) : null;
                 $garansiAktif = $garansiSampai ? now()->lte($garansiSampai->endOfDay()) : false;
 
                 return [
-                    'barang_id' => $d->barang_id,
+                    'barang_id' => $first->barang_id,
                     'nama' => $barang->nama ?? '-',
                     'kode' => $barang->kode ?? '-',
                     'satuan' => $barang->satuan ?? 'pcs',
                     'stok_toko' => (int) ($barang->stok ?? 0),
-                    'qty_beli' => (int) $d->jumlah,
+                    'qty_beli' => $qtyBeli,
                     'sudah_retur' => $sudahRetur,
                     'sisa_bisa_retur' => $sisa,
-                    'harga_jual' => (float) $d->harga_jual,
+                    'harga_jual' => (float) $first->harga_jual,
                     'garansi_label' => $barang->garansi_label ?? 'Tanpa Garansi',
                     'garansi_hari' => $garansiHari,
                     'garansi_sampai' => $garansiSampai ? $garansiSampai->format('d/m/Y') : null,
@@ -98,22 +101,29 @@ class ReturController extends Controller
             'jumlah' => ['required', 'integer', 'min:1'],
             'alasan' => ['required', 'string', 'max:255'],
             'tindakan' => ['required', 'in:tukar_baru,kembali_uang'],
-            'kondisi_barang' => ['required', 'in:rusak,layak_jual'],
+            'kondisi_barang' => ['nullable', 'in:rusak,layak_jual'],
             'catatan' => ['nullable', 'string'],
         ]);
 
-        return DB::transaction(function () use ($data) {
-            $penjualan = Penjualan::with(['detailPenjualan', 'returBarang'])->findOrFail($data['penjualan_id']);
-            $detail = $penjualan->detailPenjualan->firstWhere('barang_id', (int) $data['barang_id']);
+        // Saat tukar barang baru (klaim rusak/garansi), kondisi defaultnya 'rusak'
+        $kondisi = $data['tindakan'] === 'tukar_baru'
+            ? ($data['kondisi_barang'] ?? 'rusak')
+            : ($data['kondisi_barang'] ?? 'rusak');
 
-            if (!$detail) {
+        return DB::transaction(function () use ($data, $kondisi) {
+            $penjualan = Penjualan::with(['detailPenjualan', 'returBarang'])->findOrFail($data['penjualan_id']);
+            $detailRows = $penjualan->detailPenjualan->where('barang_id', (int) $data['barang_id']);
+
+            if ($detailRows->isEmpty()) {
                 return back()->withErrors(['barang_id' => 'Barang yang dipilih tidak ada di nomor struk tersebut.'])->withInput();
             }
 
+            $qtyBeli = (int) $detailRows->sum('jumlah');
+            $hargaSatuan = (float) $detailRows->first()->harga_jual;
             $sudahDiretur = (int) $penjualan->returBarang
                 ->where('barang_id', (int) $data['barang_id'])
                 ->sum('jumlah');
-            $sisaBisaRetur = (int) $detail->jumlah - $sudahDiretur;
+            $sisaBisaRetur = $qtyBeli - $sudahDiretur;
 
             if ((int) $data['jumlah'] > $sisaBisaRetur) {
                 return back()->withErrors([
@@ -121,7 +131,7 @@ class ReturController extends Controller
                 ])->withInput();
             }
 
-            $barang = Barang::findOrFail($data['barang_id']);
+            $barang = Barang::lockForUpdate()->findOrFail($data['barang_id']);
             $nominalKembali = 0;
 
             if ($data['tindakan'] === 'tukar_baru') {
@@ -130,12 +140,10 @@ class ReturController extends Controller
                         'jumlah' => "Stok {$barang->nama} tidak cukup untuk tukar baru (stok tersedia: {$barang->stok}).",
                     ])->withInput();
                 }
-                // Ambil unit pengganti dari rak toko
                 $barang->decrement('stok', (int) $data['jumlah']);
             } else {
-                $nominalKembali = (float) $detail->harga_jual * (int) $data['jumlah'];
-                // Jika barang kembali dalam kondisi layak jual (misal salah beli & segel utuh), kembalikan ke stok
-                if ($data['kondisi_barang'] === 'layak_jual') {
+                $nominalKembali = $hargaSatuan * (int) $data['jumlah'];
+                if ($kondisi === 'layak_jual') {
                     $barang->increment('stok', (int) $data['jumlah']);
                 }
             }
@@ -148,7 +156,7 @@ class ReturController extends Controller
                 'jumlah' => (int) $data['jumlah'],
                 'alasan' => $data['alasan'],
                 'tindakan' => $data['tindakan'],
-                'kondisi_barang' => $data['kondisi_barang'],
+                'kondisi_barang' => $kondisi,
                 'nominal_kembali' => $nominalKembali,
                 'catatan' => $data['catatan'] ?? null,
             ]);

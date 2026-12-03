@@ -154,7 +154,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
     const formatRp = (val) => 'Rp ' + new Intl.NumberFormat('id-ID').format(val || 0);
     const palette = ['#2563eb', '#16a34a', '#d97706', '#0891b2', '#7c3aed', '#dc2626', '#475569'];

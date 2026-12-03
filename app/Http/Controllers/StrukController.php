@@ -3,45 +3,51 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penjualan;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class StrukController extends Controller
 {
     public function print($id)
     {
-        $penjualan = Penjualan::with(['detailPenjualan.barang', 'pengguna'])->findOrFail($id);
+        $penjualan = $this->findAuthorizedPenjualan($id);
 
-        // Coba gunakan DomPDF jika tersedia
         if (class_exists('\Barryvdh\DomPDF\Facade\Pdf')) {
             try {
                 $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('struk.print', compact('penjualan'));
                 return $pdf->stream('struk-' . $penjualan->nomor_struk . '.pdf');
             } catch (\Exception $e) {
-                // Fallback ke view HTML untuk print browser
                 return view('struk.view', compact('penjualan'));
             }
         }
 
-        // Fallback: tampilkan view HTML untuk print browser
         return view('struk.view', compact('penjualan'));
     }
 
     public function download($id)
     {
-        $penjualan = Penjualan::with(['detailPenjualan.barang', 'pengguna'])->findOrFail($id);
+        $penjualan = $this->findAuthorizedPenjualan($id);
 
-        // Coba gunakan DomPDF jika tersedia
         if (class_exists('\Barryvdh\DomPDF\Facade\Pdf')) {
             try {
                 $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('struk.print', compact('penjualan'));
                 return $pdf->download('struk-' . $penjualan->nomor_struk . '.pdf');
             } catch (\Exception $e) {
-                // Fallback: redirect ke print view
                 return redirect()->route('struk.print', $id);
             }
         }
 
-        // Fallback: redirect ke print view
         return redirect()->route('struk.print', $id);
+    }
+
+    private function findAuthorizedPenjualan($id): Penjualan
+    {
+        $penjualan = Penjualan::with(['detailPenjualan.barang', 'pengguna'])->findOrFail($id);
+        $user = Auth::user();
+
+        if (!$user->isAdmin() && (int) $penjualan->pengguna_id !== (int) $user->id) {
+            abort(403, 'Akses ditolak. Anda hanya dapat melihat struk transaksi Anda sendiri.');
+        }
+
+        return $penjualan;
     }
 }

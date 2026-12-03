@@ -117,10 +117,11 @@
 
             <div>
                 <label for="kondisi_barang">6. Kondisi Barang yang Dikembalikan</label>
-                <select id="kondisi_barang" name="kondisi_barang" required onchange="updateEfekStok()">
+                <select id="kondisi_barang" name="kondisi_barang" onchange="updateEfekStok()">
                     <option value="rusak" {{ old('kondisi_barang', 'rusak') === 'rusak' ? 'selected' : '' }}>Rusak / Tidak Bisa Dijual Lagi</option>
                     <option value="layak_jual" {{ old('kondisi_barang') === 'layak_jual' ? 'selected' : '' }}>Masih Bagus / Tersegel (Layak Jual)</option>
                 </select>
+                <span class="help-text" id="kondisiHint">Tukar baru otomatis memakai unit pengganti dari stok.</span>
             </div>
 
             <div style="grid-column: 1 / -1;">
@@ -295,8 +296,20 @@
     function updateEfekStok() {
         const box = document.getElementById('efekStokInfo');
         const tindakan = document.getElementById('tindakan').value;
-        const kondisi = document.getElementById('kondisi_barang').value;
+        const kondisiSelect = document.getElementById('kondisi_barang');
+        const kondisiHint = document.getElementById('kondisiHint');
         const qty = parseInt(document.getElementById('jumlah').value || '1');
+
+        if (tindakan === 'tukar_baru') {
+            kondisiSelect.value = 'rusak';
+            kondisiSelect.disabled = true;
+            if (kondisiHint) kondisiHint.textContent = 'Untuk Tukar Baru, barang lama dicatat rusak/ditukar dan stok berkurang 1 unit pengganti.';
+        } else {
+            kondisiSelect.disabled = false;
+            if (kondisiHint) kondisiHint.textContent = 'Pilih "Layak Jual" jika segel masih utuh agar stok rak otomatis bertambah kembali.';
+        }
+
+        const kondisi = kondisiSelect.value;
 
         if (!selectedItem) {
             box.textContent = 'Pilih struk dan barang untuk melihat pengaruh terhadap stok dan uang kembali.';

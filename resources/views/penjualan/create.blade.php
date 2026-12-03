@@ -123,7 +123,7 @@
             <div id="kembalian-container" style="display: block; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;">
                 <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Kembalian Pembeli</div>
                 <div id="kembalian" style="font-size: 22px; font-weight: 700; color: #16a34a;">
-                    Rp <span>0</span>
+                    <span>Rp 0</span>
                 </div>
             </div>
         </div>
@@ -216,9 +216,10 @@
                 const satuan = b.satuan || 'pcs';
                 const kat = (b.kategori_barang && b.kategori_barang.nama) ? b.kategori_barang.nama : (b.kategori || '');
                 const sub = [b.kode, kat, b.tipe, b.merk].filter(Boolean).join(' • ');
-                return `<div class="autocomplete-item" data-id="${b.id}" data-harga="${harga}" data-stok="${stok}" data-label="${labelBarang(b).replace(/"/g, '&quot;')}">
-                    <div style="font-weight:600; color:#0f172a;">${b.nama}</div>
-                    <div style="font-size:12px; color:#64748b;">${sub} &bull; Rp ${new Intl.NumberFormat('id-ID').format(harga)} &bull; Stok: ${stok} ${satuan}</div>
+                const habis = stok <= 0;
+                return `<div class="autocomplete-item ${habis ? 'out-of-stock' : ''}" data-id="${b.id}" data-harga="${harga}" data-stok="${stok}" data-label="${labelBarang(b).replace(/"/g, '&quot;')}">
+                    <div style="font-weight:600; color:${habis ? '#94a3b8' : '#0f172a'};">${b.nama}${habis ? ' (Stok Habis)' : ''}</div>
+                    <div style="font-size:12px; color:${habis ? '#dc2626' : '#64748b'};">${sub} &bull; Rp ${new Intl.NumberFormat('id-ID').format(harga)} &bull; Stok: ${stok} ${satuan}</div>
                 </div>`;
             }).join('');
             positionList();
@@ -226,6 +227,10 @@
         }
 
         function selectElement(el) {
+            if (parseInt(el.dataset.stok || '0') <= 0) {
+                alert('Stok barang ini sedang habis dan belum bisa dipilih.');
+                return;
+            }
             input.value = el.dataset.label || el.textContent;
             hiddenId.value = el.dataset.id || '';
             tr.dataset.harga = el.dataset.harga || '0';
@@ -442,10 +447,10 @@
             const span = document.querySelector('#kembalian span');
             const wrapper = document.getElementById('kembalian');
             if (kembalian < 0) {
-                span.textContent = 'Kurang ' + new Intl.NumberFormat('id-ID').format(Math.abs(kembalian));
+                span.textContent = 'Kurang Rp ' + new Intl.NumberFormat('id-ID').format(Math.abs(kembalian));
                 wrapper.style.color = '#dc2626';
             } else {
-                span.textContent = new Intl.NumberFormat('id-ID').format(kembalian);
+                span.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(kembalian);
                 wrapper.style.color = '#16a34a';
             }
         }
