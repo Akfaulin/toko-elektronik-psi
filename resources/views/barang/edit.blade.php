@@ -73,11 +73,11 @@
             </div>
             <div>
                 <label for="harga_beli">Harga Beli / Modal (Rp)</label>
-                <input id="harga_beli" type="number" step="100" min="0" name="harga_beli" value="{{ old('harga_beli', $barang->harga_beli) }}" oninput="hitungMargin()" required>
+                <input id="harga_beli" type="number" step="1" min="0" name="harga_beli" value="{{ old('harga_beli', (float) $barang->harga_beli == (int) $barang->harga_beli ? (int) $barang->harga_beli : (float) $barang->harga_beli) }}" oninput="hitungMargin()" required>
             </div>
             <div>
                 <label for="harga_jual">Harga Jual ke Pembeli (Rp)</label>
-                <input id="harga_jual" type="number" step="100" min="0" name="harga_jual" value="{{ old('harga_jual', $barang->harga_jual) }}" oninput="hitungMargin()" required>
+                <input id="harga_jual" type="number" step="1" min="0" name="harga_jual" value="{{ old('harga_jual', (float) $barang->harga_jual == (int) $barang->harga_jual ? (int) $barang->harga_jual : (float) $barang->harga_jual) }}" oninput="hitungMargin()" required>
                 <span class="help-text" id="marginPreview">Perkiraan laba per item: Rp 0</span>
             </div>
             <div>

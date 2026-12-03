@@ -81,6 +81,15 @@ class TokoElektronikFlowTest extends TestCase
             'garansi_hari' => 365,
         ]);
 
+        // Admin cannot demote or deactivate themselves
+        $this->actingAs($admin)->put('/user/' . $admin->id, [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'peran' => 'kasir',
+            'aktif' => '0',
+        ])->assertSessionHasErrors('peran');
+        $this->assertTrue((bool) $admin->fresh()->aktif);
+
         // Deleting a cashier with existing transactions should succeed and preserve transactions
         $fufa = User::where('email', 'fufa@gmail.com')->firstOrFail();
         $fufaTrxCount = Penjualan::where('pengguna_id', $fufa->id)->count();
@@ -192,5 +201,17 @@ class TokoElektronikFlowTest extends TestCase
         // Kasir cannot view another cashier's receipt
         $fufa = User::where('email', 'fufa@gmail.com')->firstOrFail();
         $this->actingAs($fufa)->get('/struk/' . $trx->id . '/print')->assertStatus(403);
+
+        // Non-500-multiple cash payment with percentage discount should succeed
+        $steker = Barang::where('kode', 'AKS-STK01')->firstOrFail(); // harga_jual 17500, 5% discount = 875 -> 16625
+        $this->actingAs($kasir)->post('/penjualan', [
+            'items' => [
+                ['barang_id' => $steker->id, 'jumlah' => 1],
+            ],
+            'metode_pembayaran' => 'tunai',
+            'bayar' => 16625,
+            'diskon_tipe' => 'persen',
+            'diskon_nilai' => 5,
+        ])->assertRedirect('/penjualan/riwayat');
     }
 }

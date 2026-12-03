@@ -111,7 +111,7 @@
 
             <div style="margin-bottom: 12px;" id="bayar-container">
                 <label for="bayar">Uang Diterima dari Pembeli (Rp)</label>
-                <input type="number" name="bayar" id="bayar" value="0" min="0" step="500" oninput="calcKembalian()" required>
+                <input type="number" name="bayar" id="bayar" value="0" min="0" step="1" oninput="calcKembalian()" required>
                 <div class="flex" style="margin-top: 8px; gap: 6px;">
                     <button type="button" class="btn btn-light btn-sm" onclick="setUangPas()">Uang Pas</button>
                     <button type="button" class="btn btn-light btn-sm" onclick="setBayarNominal(50000)">50 rb</button>
@@ -464,7 +464,7 @@
             input.step = '1';
             input.max = '100';
         } else {
-            input.step = '500';
+            input.step = '1';
             input.removeAttribute('max');
         }
     }
@@ -494,7 +494,7 @@
                 const hiddenId = tr.querySelector('.barang-id');
                 const input = tr.querySelector('.barang-input');
                 if (!hiddenId.value && input && input.value) {
-                    const chosen = filterBarang(input.value)[0];
+                    const chosen = filterBarang(input.value).find(b => parseInt(b.stok || 0) > 0);
                     if (chosen) {
                         hiddenId.value = chosen.id;
                         tr.dataset.harga = String(parseFloat(chosen.harga_jual || 0));

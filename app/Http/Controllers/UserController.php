@@ -62,6 +62,13 @@ class UserController extends Controller
         $data['aktif'] = $request->has('aktif') ? true : false;
         
         $user = User::findOrFail($id);
+
+        if ($user->id === auth()->id() && ($data['peran'] !== 'admin' || !$data['aktif'])) {
+            return back()->withErrors([
+                'peran' => 'Anda tidak dapat menurunkan peran atau menonaktifkan akun yang sedang login.',
+            ])->withInput();
+        }
+
         $user->update($data);
         return redirect()->route('user.index')->with('success', 'User berhasil diupdate');
     }

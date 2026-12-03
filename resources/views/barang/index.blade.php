@@ -39,7 +39,7 @@
             <label for="status_stok">Kondisi Stok</label>
             <select id="status_stok" name="status_stok">
                 <option value="">Semua Kondisi</option>
-                <option value="menipis" {{ request('status_stok') === 'menipis' ? 'selected' : '' }}>Stok Menipis</option>
+                <option value="menipis" {{ request('status_stok') === 'menipis' ? 'selected' : '' }}>Perlu Restok (Menipis / Habis)</option>
                 <option value="habis" {{ request('status_stok') === 'habis' ? 'selected' : '' }}>Stok Habis</option>
                 <option value="aman" {{ request('status_stok') === 'aman' ? 'selected' : '' }}>Stok Aman</option>
             </select>
@@ -77,6 +77,9 @@
                 <td><strong>{{ $b->kode }}</strong></td>
                 <td>
                     <strong>{{ $b->nama }}</strong>
+                    @if(!$b->aktif)
+                    <span class="badge badge-danger" style="margin-left: 4px;">Nonaktif</span>
+                    @endif
                     @if($b->merk || ($b->garansi_hari ?? 0) > 0)
                     <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
                         @if($b->merk)Merk: {{ $b->merk }}@endif

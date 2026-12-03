@@ -73,7 +73,13 @@ class BarangMasukController extends Controller
                     'harga_beli' => (float) $item['harga_beli'],
                     'subtotal' => $subtotal,
                 ]);
-                Barang::where('id', $item['barang_id'])->increment('stok', (int) $item['jumlah']);
+                $barang = Barang::find($item['barang_id']);
+                if ($barang) {
+                    $barang->increment('stok', (int) $item['jumlah']);
+                    if ((float) $item['harga_beli'] > 0) {
+                        $barang->update(['harga_beli' => (float) $item['harga_beli']]);
+                    }
+                }
                 $total += $subtotal;
             }
             $bm->update(['total' => $total]);

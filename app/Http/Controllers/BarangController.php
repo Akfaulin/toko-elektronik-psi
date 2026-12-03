@@ -50,7 +50,7 @@ class BarangController extends Controller
             if ($request->status_stok === 'habis') {
                 $query->where('stok', '<=', 0);
             } elseif ($request->status_stok === 'menipis') {
-                $query->where('stok', '>', 0)
+                $query->where('aktif', true)
                     ->whereColumn('stok', '<=', 'stok_minimum');
             } elseif ($request->status_stok === 'aman') {
                 $query->whereColumn('stok', '>', 'stok_minimum');

@@ -26,7 +26,7 @@ class AuthController extends Controller
             // Cek apakah user aktif
             if (!$user->aktif) {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Anda tidak aktif'])->onlyInput('email');
+                return back()->withErrors(['email' => 'Akun Anda sedang dinonaktifkan. Hubungi Admin.'])->onlyInput('email');
             }
             
             // Redirect berdasarkan role
@@ -38,7 +38,7 @@ class AuthController extends Controller
             
             return redirect()->intended('/');
         }
-        return back()->withErrors(['email' => 'Login gagal'])->onlyInput('email');
+        return back()->withErrors(['email' => 'Email atau password salah. Silakan coba lagi.'])->onlyInput('email');
     }
 
     public function logout(Request $request)

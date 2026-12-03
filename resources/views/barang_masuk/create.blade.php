@@ -64,7 +64,7 @@
                             </select>
                         </td>
                         <td><input type="number" name="items[0][jumlah]" class="jumlah-input" value="1" min="1" oninput="recalcMasuk()" required></td>
-                        <td><input type="number" step="100" min="0" name="items[0][harga_beli]" class="harga-input" value="0" oninput="recalcMasuk()" required></td>
+                        <td><input type="number" step="1" min="0" name="items[0][harga_beli]" class="harga-input" value="0" oninput="recalcMasuk()" required></td>
                         <td class="text-right"><strong class="row-subtotal">Rp 0</strong></td>
                         <td><button type="button" class="btn btn-light btn-sm" onclick="addRow()">+ Baris</button></td>
                     </tr>
@@ -137,7 +137,7 @@
         tr.innerHTML = `
             <td><select name="items[${idx}][barang_id]" class="barang-select" onchange="onBarangChange(this)" required>${optionsHtml}</select></td>
             <td><input type="number" name="items[${idx}][jumlah]" class="jumlah-input" value="1" min="1" oninput="recalcMasuk()" required></td>
-            <td><input type="number" step="100" min="0" name="items[${idx}][harga_beli]" class="harga-input" value="0" oninput="recalcMasuk()" required></td>
+            <td><input type="number" step="1" min="0" name="items[${idx}][harga_beli]" class="harga-input" value="0" oninput="recalcMasuk()" required></td>
             <td class="text-right"><strong class="row-subtotal">Rp 0</strong></td>
             <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Hapus</button></td>
         `;
