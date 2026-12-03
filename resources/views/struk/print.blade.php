@@ -124,6 +124,11 @@
                 <span>{{ $detail->jumlah }} x Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</span>
                 <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
             </div>
+            @if(($detail->barang->garansi_hari ?? 0) > 0)
+            <div style="font-size: 9px; margin-left: 10px; margin-top: 2px;">
+                Garansi: {{ $detail->barang->garansi_label }} (s/d {{ $penjualan->tanggal->copy()->addDays($detail->barang->garansi_hari)->format('d/m/Y') }})
+            </div>
+            @endif
         </div>
         @endforeach
     </div>
@@ -159,7 +164,7 @@
 
     <div class="footer">
         <p>Terima kasih atas kunjungan Anda!</p>
-        <p>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan</p>
+        <p>Simpan struk ini sebagai bukti klaim garansi toko.</p>
     </div>
 </body>
 

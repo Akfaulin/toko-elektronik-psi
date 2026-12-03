@@ -26,41 +26,46 @@
             font-size: 11px;
             margin: 20px;
             background: #fff;
+            color: #0f172a;
         }
 
         .print-actions {
             text-align: center;
             margin-bottom: 20px;
             padding: 15px;
-            background: #f8f9fa;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
         }
 
-        .print-actions button {
-            padding: 12px 24px;
-            margin: 0 8px;
+        .print-actions button,
+        .print-actions a {
+            padding: 10px 20px;
+            margin: 0 6px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .btn-print {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2563eb;
             color: #fff;
         }
 
         .btn-back {
-            background: #6c757d;
+            background: #475569;
             color: #fff;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
             border-bottom: 2px solid #000;
-            padding-bottom: 15px;
+            padding-bottom: 12px;
         }
 
         .header h1 {
@@ -69,32 +74,24 @@
         }
 
         .header p {
-            margin: 5px 0;
-        }
-
-        .info {
-            margin: 20px 0;
-        }
-
-        .info-row {
-            margin: 5px 0;
+            margin: 4px 0;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         th,
         td {
-            border: 1px solid #ddd;
+            border: 1px solid #cbd5e1;
             padding: 8px;
             text-align: left;
         }
 
         th {
-            background-color: #f2f2f2;
+            background-color: #f1f5f9;
             font-weight: bold;
         }
 
@@ -107,16 +104,16 @@
         }
 
         .summary {
-            margin-top: 30px;
+            margin-top: 24px;
             padding: 15px;
-            background-color: #f9f9f9;
-            border: 1px solid #ddd;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
         }
 
         .summary-row {
             display: flex;
             justify-content: space-between;
-            margin: 8px 0;
+            margin: 6px 0;
             font-weight: bold;
         }
     </style>
@@ -124,8 +121,8 @@
 
 <body>
     <div class="print-actions no-print">
-        <button class="btn-print" onclick="window.print()">🖨️ Cetak Laporan</button>
-        <a href="{{ route('dashboard') }}" class="btn-back" style="text-decoration: none; padding: 12px 24px; display: inline-block; border-radius: 8px; color: #fff;">🔙 Kembali</a>
+        <button class="btn-print" onclick="window.print()">Cetak Laporan</button>
+        <a href="{{ route('laporan.index') }}" class="btn-back">Kembali</a>
     </div>
 
     <div class="header">
@@ -220,6 +217,7 @@
         </tbody>
     </table>
     @endisset
+
     <div class="summary">
         <div class="summary-row">
             <span>Total Transaksi:</span>
@@ -237,6 +235,12 @@
             <span>Total Bayar:</span>
             <span>Rp {{ number_format($totalBayar, 0, ',', '.') }}</span>
         </div>
+        @isset($totalLaba)
+        <div class="summary-row">
+            <span>Estimasi Keuntungan (Laba):</span>
+            <span>Rp {{ number_format($totalLaba, 0, ',', '.') }}</span>
+        </div>
+        @endisset
     </div>
 </body>
 

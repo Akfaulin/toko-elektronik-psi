@@ -1,127 +1,180 @@
-@extends('layout')
-@section('content')
-<div style="max-width: 500px; margin: 40px auto;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 16px 16px 0 0; text-align: center; color: #fff;">
-        <div style="font-size: 48px; margin-bottom: 12px;">📝</div>
-        <h2 style="margin: 0; color: #fff; font-size: 28px;">Buat Akun Baru</h2>
-        <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">Daftar untuk mulai menggunakan sistem</p>
-    </div>
-    
-    <div style="background: #fff; padding: 32px; border-radius: 0 0 16px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);">
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Akun - Sedulur Listrik</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .reg-card {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            padding: 34px 30px;
+        }
+
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .sub {
+            margin: 0 0 22px 0;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #0f172a;
+            background: #fff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-link:hover {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reg-card">
+        <h1>Buat Akun Baru</h1>
+        <p class="sub">Daftarkan akun Admin atau Kasir untuk Sedulur Listrik.</p>
+
         <form method="post" action="/register">
             @csrf
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 14px;">
-                    👤 Nama Lengkap
-                </label>
-                <input 
-                    name="name" 
-                    value="{{ old('name') }}" 
-                    required
-                    placeholder="Masukkan nama lengkap"
-                    style="padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; width: 100%; font-size: 15px; transition: border-color 0.3s;"
-                    onfocus="this.style.borderColor='#667eea'"
-                    onblur="this.style.borderColor='#e0e0e0'"
-                >
+            <div class="field">
+                <label for="name">Nama Lengkap</label>
+                <input id="name" name="name" value="{{ old('name') }}" required placeholder="Masukkan nama lengkap">
                 @error('name')
-                    <div class="alert alert-error" style="margin-top: 8px; padding: 8px; border-radius: 6px; background: #fee; border-left: 4px solid #dc3545; color: #721c24; font-size: 13px;">
-                        {{ $message }}
-                    </div>
+                <div class="alert-error">{{ $message }}</div>
                 @enderror
             </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 14px;">
-                    📧 Email
-                </label>
-                <input 
-                    type="email" 
-                    name="email" 
-                    value="{{ old('email') }}" 
-                    required
-                    placeholder="Masukkan email Anda"
-                    style="padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; width: 100%; font-size: 15px; transition: border-color 0.3s;"
-                    onfocus="this.style.borderColor='#667eea'"
-                    onblur="this.style.borderColor='#e0e0e0'"
-                >
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required placeholder="Masukkan alamat email">
                 @error('email')
-                    <div class="alert alert-error" style="margin-top: 8px; padding: 8px; border-radius: 6px; background: #fee; border-left: 4px solid #dc3545; color: #721c24; font-size: 13px;">
-                        {{ $message }}
-                    </div>
+                <div class="alert-error">{{ $message }}</div>
                 @enderror
             </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 14px;">
-                    🔒 Password
-                </label>
-                <input 
-                    type="password" 
-                    name="password" 
-                    required
-                    placeholder="Minimal 6 karakter"
-                    style="padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; width: 100%; font-size: 15px; transition: border-color 0.3s;"
-                    onfocus="this.style.borderColor='#667eea'"
-                    onblur="this.style.borderColor='#e0e0e0'"
-                >
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" required placeholder="Minimal 6 karakter">
                 @error('password')
-                    <div class="alert alert-error" style="margin-top: 8px; padding: 8px; border-radius: 6px; background: #fee; border-left: 4px solid #dc3545; color: #721c24; font-size: 13px;">
-                        {{ $message }}
-                    </div>
+                <div class="alert-error">{{ $message }}</div>
                 @enderror
             </div>
-            
-            <div style="margin-bottom: 24px;">
-                <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 14px;">
-                    👔 Peran
-                </label>
-                <select 
-                    name="peran"
-                    required
-                    style="padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; width: 100%; font-size: 15px; transition: border-color 0.3s; background: #fff;"
-                    onfocus="this.style.borderColor='#667eea'"
-                    onblur="this.style.borderColor='#e0e0e0'"
-                >
+
+            <div class="field">
+                <label for="peran">Peran Akun</label>
+                <select id="peran" name="peran" required>
                     <option value="">-- Pilih Peran --</option>
-                    <option value="kasir" {{ old('peran')==='kasir'?'selected':'' }}>💼 Kasir</option>
-                    <option value="admin" {{ old('peran')==='admin'?'selected':'' }}>👑 Admin</option>
+                    <option value="kasir" {{ old('peran')==='kasir' ? 'selected' : '' }}>Kasir (Transaksi Penjualan)</option>
+                    <option value="admin" {{ old('peran')==='admin' ? 'selected' : '' }}>Admin (Kelola Barang &amp; Laporan)</option>
                 </select>
                 @error('peran')
-                    <div class="alert alert-error" style="margin-top: 8px; padding: 8px; border-radius: 6px; background: #fee; border-left: 4px solid #dc3545; color: #721c24; font-size: 13px;">
-                        {{ $message }}
-                    </div>
+                <div class="alert-error">{{ $message }}</div>
                 @enderror
             </div>
-            
+
             @if($errors->any() && !$errors->has('name') && !$errors->has('email') && !$errors->has('password') && !$errors->has('peran'))
-            <div class="alert alert-error" style="margin-bottom: 20px; padding: 12px; border-radius: 8px; background: #fee; border-left: 4px solid #dc3545; color: #721c24;">
-                <strong>⚠️</strong> {{ $errors->first() }}
-            </div>
+            <div class="alert-error" style="margin-bottom: 14px;">{{ $errors->first() }}</div>
             @endif
-            
-            <button 
-                class="btn" 
-                type="submit"
-                style="width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border-radius: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: #fff; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;"
-                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(102, 126, 234, 0.4)'"
-                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'"
-            >
-                ✅ Daftar
-            </button>
+
+            <button class="btn-submit" type="submit">Daftar Akun</button>
         </form>
-        
-        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e0e0e0; text-align: center;">
-            <p style="color: #666; font-size: 14px; margin-bottom: 12px;">Sudah punya akun?</p>
-            <a 
-                href="{{ route('login') }}" 
-                class="btn btn-secondary"
-                style="display: block; width: 100%; padding: 12px; text-align: center; text-decoration: none; border-radius: 10px; background: #f8f9fa; color: #667eea; border: 2px solid #667eea; font-weight: 600; transition: all 0.3s;"
-                onmouseover="this.style.background='#667eea'; this.style.color='#fff'"
-                onmouseout="this.style.background='#f8f9fa'; this.style.color='#667eea'"
-            >
-                🔙 Kembali ke Login
-            </a>
-        </div>
+
+        <a href="{{ route('login') }}" class="btn-link">Kembali ke Halaman Masuk</a>
     </div>
-</div>
-@endsection
+</body>
+
+</html>

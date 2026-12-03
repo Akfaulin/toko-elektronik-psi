@@ -10,8 +10,18 @@ class Supplier extends Model
     use HasFactory;
 
     protected $table = 'supplier';
-    protected $fillable = [
-        'nama','telepon','email','kontak','alamat','keterangan'
-    ];
-}
 
+    protected $fillable = [
+        'nama',
+        'telepon',
+        'email',
+        'kontak',
+        'alamat',
+        'keterangan',
+    ];
+
+    public function barangMasuk()
+    {
+        return $this->hasMany(BarangMasuk::class, 'supplier_id');
+    }
+}

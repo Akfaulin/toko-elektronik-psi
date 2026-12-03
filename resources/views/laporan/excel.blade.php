@@ -148,6 +148,12 @@
                 <td style="font-weight:bold;">Total Bayar:</td>
                 <td class="text-right">Rp {{ number_format($totalBayar, 0, ',', '.') }}</td>
             </tr>
+            @isset($totalLaba)
+            <tr>
+                <td style="font-weight:bold;">Estimasi Keuntungan (Laba):</td>
+                <td class="text-right">Rp {{ number_format($totalLaba, 0, ',', '.') }}</td>
+            </tr>
+            @endisset
         </tbody>
     </table>
 </body>

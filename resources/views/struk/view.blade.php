@@ -28,33 +28,39 @@
             margin: 0 auto;
             padding: 10px;
             background: #fff;
+            color: #000;
         }
 
         .print-actions {
             text-align: center;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f8f9fa;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
         }
 
-        .print-actions button {
-            padding: 12px 24px;
-            margin: 0 8px;
+        .print-actions button,
+        .print-actions a {
+            padding: 10px 16px;
+            margin: 0 4px;
             border: none;
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
+            font-family: sans-serif;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .btn-print {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2563eb;
             color: #fff;
         }
 
         .btn-back {
-            background: #6c757d;
+            background: #475569;
             color: #fff;
         }
 
@@ -141,8 +147,8 @@
 
 <body>
     <div class="print-actions no-print">
-        <button class="btn-print" onclick="window.print()">🖨️ Cetak Struk</button>
-        <a href="{{ Auth::user()->isKasir() ? route('penjualan.riwayat') : route('laporan.index') }}" class="btn-back" style="text-decoration: none; padding: 12px 24px; display: inline-block; border-radius: 8px; color: #fff;">🔙 Kembali</a>
+        <button class="btn-print" onclick="window.print()">Cetak Struk</button>
+        <a href="{{ Auth::user()->isKasir() ? route('penjualan.riwayat') : route('laporan.index') }}" class="btn-back">Kembali</a>
     </div>
 
     <div class="header">
@@ -174,6 +180,11 @@
                 <span>{{ $detail->jumlah }} x Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</span>
                 <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
             </div>
+            @if(($detail->barang->garansi_hari ?? 0) > 0)
+            <div style="font-size: 9px; margin-left: 10px; margin-top: 2px;">
+                Garansi: {{ $detail->barang->garansi_label }} (s/d {{ $penjualan->tanggal->copy()->addDays($detail->barang->garansi_hari)->format('d/m/Y') }})
+            </div>
+            @endif
         </div>
         @endforeach
     </div>
@@ -209,7 +220,7 @@
 
     <div class="footer">
         <p>Terima kasih atas kunjungan Anda!</p>
-        <p>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan</p>
+        <p>Simpan struk ini sebagai bukti klaim garansi toko.</p>
     </div>
 </body>
 

@@ -10,13 +10,21 @@ class DetailPenjualan extends Model
     use HasFactory;
 
     protected $table = 'detail_penjualan';
+
     protected $fillable = [
-        'penjualan_id','barang_id','jumlah','harga_jual','diskon_item','subtotal'
+        'penjualan_id',
+        'barang_id',
+        'jumlah',
+        'harga_jual',
+        'harga_beli',
+        'diskon_item',
+        'subtotal',
     ];
 
     protected $casts = [
         'jumlah' => 'integer',
         'harga_jual' => 'decimal:2',
+        'harga_beli' => 'decimal:2',
         'diskon_item' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
@@ -31,4 +39,3 @@ class DetailPenjualan extends Model
         return $this->belongsTo(Barang::class);
     }
 }
-

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -74,7 +75,30 @@ class UserController extends Controller
             return redirect()->route('user.index')->with('error', 'Tidak dapat menghapus user yang sedang login');
         }
         
-        $user->delete();
-        return redirect()->route('user.index')->with('success', 'User berhasil dihapus');
+        DB::transaction(function () use ($user) {
+            DB::table('penjualan')
+                ->where('pengguna_id', $user->id)
+                ->update(['pengguna_id' => null]);
+
+            DB::table('barang_masuk')
+                ->where('pengguna_id', $user->id)
+                ->update(['pengguna_id' => null]);
+
+            DB::table('retur_barang')
+                ->where('pengguna_id', $user->id)
+                ->update(['pengguna_id' => null]);
+
+            DB::table('penyesuaian_stok')
+                ->where('pengguna_id', $user->id)
+                ->update(['pengguna_id' => null]);
+
+            DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->delete();
+
+            $user->delete();
+        });
+
+        return redirect()->route('user.index')->with('success', 'Pengguna berhasil dihapus. Riwayat transaksinya tetap tersimpan.');
     }
 }

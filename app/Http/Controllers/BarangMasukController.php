@@ -15,20 +15,26 @@ class BarangMasukController extends Controller
     public function create()
     {
         $supplier = Supplier::orderBy('nama')->get();
-        $barang = Barang::orderBy('nama')->get();
-        return view('barang_masuk.create', compact('supplier','barang'));
+        $barang = Barang::with('kategoriBarang')->orderBy('nama')->get();
+        $riwayatMasuk = BarangMasuk::with(['supplier', 'detailBarangMasuk.barang'])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get();
+
+        return view('barang_masuk.create', compact('supplier', 'barang', 'riwayatMasuk'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'supplier_id' => ['required','exists:supplier,id'],
-            'tanggal' => ['required','date'],
-            'catatan' => ['nullable','string'],
-            'items' => ['required','array','min:1'],
-            'items.*.barang_id' => ['required','exists:barang,id'],
-            'items.*.jumlah' => ['required','integer','min:1'],
-            'items.*.harga_beli' => ['required','numeric','min:0']
+            'supplier_id' => ['required', 'exists:supplier,id'],
+            'tanggal' => ['required', 'date'],
+            'catatan' => ['nullable', 'string'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.barang_id' => ['required', 'exists:barang,id'],
+            'items.*.jumlah' => ['required', 'integer', 'min:1'],
+            'items.*.harga_beli' => ['required', 'numeric', 'min:0'],
         ]);
 
         return DB::transaction(function () use ($data) {
@@ -37,8 +43,9 @@ class BarangMasukController extends Controller
                 'pengguna_id' => Auth::id(),
                 'tanggal' => $data['tanggal'],
                 'total' => 0,
-                'catatan' => $data['catatan'] ?? null
+                'catatan' => $data['catatan'] ?? null,
             ]);
+
             $total = 0;
             foreach ($data['items'] as $item) {
                 $subtotal = ((float) $item['harga_beli']) * (int) $item['jumlah'];
@@ -47,14 +54,15 @@ class BarangMasukController extends Controller
                     'barang_id' => $item['barang_id'],
                     'jumlah' => (int) $item['jumlah'],
                     'harga_beli' => (float) $item['harga_beli'],
-                    'subtotal' => $subtotal
+                    'subtotal' => $subtotal,
                 ]);
                 Barang::where('id', $item['barang_id'])->increment('stok', (int) $item['jumlah']);
                 $total += $subtotal;
             }
             $bm->update(['total' => $total]);
-            return redirect()->route('barang-masuk.create');
+
+            return redirect()->route('barang-masuk.create')
+                ->with('success', 'Stok barang masuk berhasil dicatat. Total pembelian: Rp ' . number_format($total, 0, ',', '.'));
         });
     }
 }
-

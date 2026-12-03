@@ -179,10 +179,17 @@
             </tr>
             @endforeach
             <tr>
-                <td colspan="6" class="text-right"><strong>TOTAL</strong></td>
+                <td colspan="6" class="text-right"><strong>TOTAL OMZET BERSIH</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($totalFinal, 0, ',', '.') }}</strong></td>
                 <td colspan="2"></td>
             </tr>
+            @isset($totalLaba)
+            <tr>
+                <td colspan="6" class="text-right"><strong>ESTIMASI KEUNTUNGAN (LABA)</strong></td>
+                <td class="text-right"><strong>Rp {{ number_format($totalLaba, 0, ',', '.') }}</strong></td>
+                <td colspan="2"></td>
+            </tr>
+            @endisset
         </tbody>
     </table>
 
