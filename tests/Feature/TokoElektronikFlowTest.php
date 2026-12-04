@@ -81,6 +81,27 @@ class TokoElektronikFlowTest extends TestCase
             'garansi_hari' => 365,
         ]);
 
+        // Updating barang via edit should update info but never alter stok directly
+        $speaker = Barang::where('kode', 'AUD-SPK01')->firstOrFail();
+        $this->actingAs($admin)->put('/barang/' . $speaker->id, [
+            'kode' => 'AUD-SPK01',
+            'nama' => 'Speaker Aktif Bluetooth 12 Inch Pro',
+            'kategori_id' => $kat->id,
+            'tipe' => 'Speaker Aktif',
+            'merk' => 'Polytron',
+            'stok' => 999,
+            'stok_minimum' => 2,
+            'satuan' => 'unit',
+            'harga_beli' => 850000,
+            'harga_jual' => 1100000,
+            'garansi_hari' => 365,
+            'aktif' => '1',
+        ])->assertRedirect('/barang');
+
+        $speaker->refresh();
+        $this->assertEquals('Speaker Aktif Bluetooth 12 Inch Pro', $speaker->nama);
+        $this->assertEquals(5, $speaker->stok);
+
         // Admin cannot demote or deactivate themselves
         $this->actingAs($admin)->put('/user/' . $admin->id, [
             'name' => $admin->name,

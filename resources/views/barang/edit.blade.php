@@ -64,8 +64,14 @@
                 </datalist>
             </div>
             <div>
-                <label for="stok">Stok Saat Ini</label>
-                <input id="stok" type="number" name="stok" min="0" value="{{ old('stok', $barang->stok) }}" required>
+                <label for="stok">Stok Saat Ini (Terkunci)</label>
+                <input id="stok" type="text" value="{{ $barang->stok }} {{ $barang->satuan ?? 'pcs' }}" disabled style="background-color: #f8fafc; color: #475569; font-weight: 700; cursor: not-allowed;">
+                <span class="help-text">
+                    Stok diubah melalui
+                    <a href="{{ route('barang-masuk.create', ['barang_id' => $barang->id]) }}">Stok Masuk (Restok)</a>
+                    atau
+                    <a href="{{ route('stok-opname.index') }}">Stok Opname</a>.
+                </span>
             </div>
             <div>
                 <label for="stok_minimum">Batas Peringatan Stok Menipis</label>

@@ -136,20 +136,26 @@ class BarangController extends Controller
             ? Rule::unique('barang', 'kode')->ignore($ignoreId)
             : 'unique:barang,kode';
 
-        $data = $request->validate([
+        $rules = [
             'kode' => ['required', 'string', 'max:50', $kodeRule],
             'nama' => ['required', 'string', 'max:255'],
             'kategori_id' => ['required', 'exists:kategori_barang,id'],
             'tipe' => ['nullable', 'string', 'max:100'],
             'merk' => ['nullable', 'string', 'max:100'],
-            'stok' => ['required', 'integer', 'min:0'],
             'stok_minimum' => ['nullable', 'integer', 'min:0'],
             'satuan' => ['required', 'string', 'max:50'],
             'harga_beli' => ['required', 'numeric', 'min:0'],
             'harga_jual' => ['required', 'numeric', 'min:0'],
             'garansi_hari' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'deskripsi' => ['nullable', 'string'],
-        ]);
+        ];
+
+        // Stok hanya boleh diisi saat pendaftaran barang baru; perubahan stok selanjutnya lewat Stok Masuk / Opname / Kasir
+        if ($ignoreId === null) {
+            $rules['stok'] = ['required', 'integer', 'min:0'];
+        }
+
+        $data = $request->validate($rules);
 
         $kategori = KategoriBarang::find($data['kategori_id']);
         $data['kategori'] = $kategori?->nama;
